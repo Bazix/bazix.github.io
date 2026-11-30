@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест JS 3.1–3.5</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--accent:#7c3aed;--ok:#15803d;--ok-soft:#e6f6ec;--bad:#b91c1c;--bad-soft:#fdeaea;--border:#e5e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+  header h1{font-size:1.5rem;margin:0 0 6px}
+  header p{color:var(--muted);margin:0 0 18px}
+  .bar{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--border)}
+  .bar-inner{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .progress{flex:1;min-width:180px;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+  .progress>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+  .counter{font-size:.9rem;color:var(--muted);white-space:nowrap}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-top:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .topic{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-weight:700;margin-bottom:8px}
+  .qtext{font-size:1.08rem;font-weight:600;margin:0 0 16px}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:#c4b5fd;background:#faf8ff}
+  .opt input{margin-top:4px;accent-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.disabled{cursor:default}
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  button{font:inherit;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid transparent;font-weight:600}
+  button.primary{background:var(--accent);color:#fff}
+  button.primary:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:#fff;border-color:var(--border);color:var(--ink)}
+  button.ghost:disabled{opacity:.45;cursor:not-allowed}
+  .feedback{margin-top:16px;border-radius:12px;padding:14px 16px;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--ok-soft);border:1px solid #bfe3cc}
+  .feedback.bad{background:var(--bad-soft);border:1px solid #f3c6c6}
+  .feedback h4{margin:0 0 6px;font-size:.98rem}
+  .feedback.ok h4{color:var(--ok)}
+  .feedback.bad h4{color:var(--bad)}
+  .feedback .explain{margin:6px 0 0}
+  .feedback pre{margin:10px 0 0;background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow:auto;font-size:.86rem;line-height:1.5;white-space:pre-wrap}
+  .result{display:none;margin-top:18px}
+  .result.show{display:block}
+  .score{font-size:1.15rem;font-weight:700;margin:0 0 6px}
+  .score small{font-weight:400;color:var(--muted);font-size:.9rem}
+  .review{margin-top:14px;display:grid;gap:8px}
+  .review .row{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border)}
+  .review .row .n{font-weight:700;min-width:2.2em;color:var(--muted)}
+  .review .row.bad{border-color:#f3c6c6;background:var(--bad-soft)}
+  .review .row.ok{border-color:#bfe3cc;background:var(--ok-soft)}
+  footer{margin-top:26px;color:var(--muted);font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Тест JS 3.1–3.5</h1>
+    <p>46 вопросов. После ответа — разбор с примером.</p>
+  </header>
+  <div class="bar">
+    <div class="bar-inner">
+      <div class="progress"><i id="progressFill"></i></div>
+      <div class="counter" id="counter">Вопрос 1 из 46</div>
+    </div>
+  </div>
+  <main id="quiz"></main>
+  <section class="result card" id="result">
+    <p class="score" id="score"></p>
+    <p id="scoreNote" style="color:var(--muted);margin:0 0 10px"></p>
+    <div class="review" id="review"></div>
+    <div class="actions"><button class="primary" id="restart">Пройти заново</button></div>
+  </section>
+  <footer>Автономный тест</footer>
+</div>
+
+<script>
+"use strict";
+var LT = "\u003c"; /* < */
+var GT = "\u003e"; /* > */
+function tag(name){ return LT + name + GT; }
+function tagClose(name){ return LT + "/" + name + GT; }
+
+var QUESTIONS = [];
+
+/* 109 */
+QUESTIONS.push({
+  id:109, topic:"3.1 Синтаксис JS",
+  question:"Укажите, какой сценарий выполняется на стороне клиента.",
+  options:["PHP на сервере","Python на сервере","JavaScript в браузере","SQL в базе данных","Node.js на сервере"],
+  correct:2,
+  explain:"На стороне клиента (в браузере) выполняется JavaScript. PHP, Python, Node.js и SQL — серверные технологии.",
+  example:[
+    tagClose("script") + " — код исполняется в браузере:",
+    "document.body.style.background = '#ede9fe';",
+    "console.log('Привет из клиентского JS');"
+  ].join("\n")
+});
+
+/* 110 */
+QUESTIONS.push({
+  id:110, topic:"3.1 Синтаксис JS",
+  question:"Укажите тег, внутри которого размещается код JavaScript в HTML-документе.",
+  options:[tag("js"),tag("code"),tag("script"),tag("javascript"),tag("style")],
+  correct:2,
+  explain:"Код JavaScript размещается внутри тега script. Можно писать прямо в HTML или подключать внешний файл через атрибут src.",
+  example:[
+    tag("script") + " alert('Hello!'); " + tagClose("script"),
+    "",
+    "Подключение внешнего файла:",
+    tag("script") + " src='app.js' defer " + tagClose("script")
+  ].join("\n")
+});
+
+/* 111 */
+QUESTIONS.push({
+  id:111, topic:"3.1 Синтаксис JS",
+  question:"Укажите ключевое слово, которым объявляется переменная с блочной областью видимости.",
+  options:["var","const","let","define","dim"],
+  correct:2,
+  explain:"let объявляет переменную с блочной областью видимости: она существует только внутри блока { ... }.",
+  example:[
+    "if (true) {",
+    "  let x = 10;",
+    "  console.log(x); // 10",
+    "}",
+    "// console.log(x); // ReferenceError"
+  ].join("\n")
+});
+
+/* 112 */
+QUESTIONS.push({
+  id:112, topic:"3.1 Синтаксис JS",
+  question:"Укажите ключевое слово, которым объявляется константа.",
+  options:["let","var","const","final","static"],
+  correct:2,
+  explain:"const объявляет константу: переприсвоить её нельзя. Объект/массив, объявленный через const, можно мутировать.",
+  example:[
+    "const PI = 3.14;",
+    "// PI = 3; // TypeError",
+    "",
+    "const user = { name: 'Аня' };",
+    "user.name = 'Маша'; // можно",
+    "// user = {};       // нельзя"
+  ].join("\n")
+});
+
+/* 113 */
+QUESTIONS.push({
+  id:113, topic:"3.1 Синтаксис JS",
+  question:"Укажите оператор, который проверяет строгое равенство без приведения типов.",
+  options:["==","=","===","!=","!=="],
+  correct:2,
+  explain:"=== проверяет строгое равенство: и значение, и тип должны совпадать.",
+  example:[
+    "console.log(1 == '1');   // true",
+    "console.log(1 === '1');  // false",
+    "console.log(null == undefined);  // true",
+    "console.log(null === undefined); // false"
+  ].join("\n")
+});
+
+/* 114 */
+QUESTIONS.push({
+  id:114, topic:"3.1 Синтаксис JS",
+  question:"Укажите конструкцию, которая выполняет блок кода, если условие истинно, и альтернативный блок — если ложно.",
+  options:["switch","if...else","for","while","try...catch"],
+  correct:1,
+  explain:"if...else выполняет один блок при истинном условии и другой — при ложном.",
+  example:[
+    "const age = 20;",
+    "if (age >= 18) {",
+    "  console.log('Взрослый');",
+    "} else {",
+    "  console.log('Несовершеннолетний');",
+    "}"
+  ].join("\n")
+});
+
+/* 115 */
+QUESTIONS.push({
+  id:115, topic:"3.1 Синтаксис JS",
+  question:"Укажите конструкцию, которая выбирает один из нескольких вариантов по значению выражения.",
+  options:["if...else","for...of","switch","while","do...while"],
+  correct:2,
+  explain:"switch сравнивает выражение с вариантами case (строго через ===). break предотвращает проваливание.",
+  example:[
+    "const day = 'вт';",
+    "switch (day) {",
+    "  case 'пн': console.log('Начало'); break;",
+    "  case 'вт': console.log('Вторник'); break;",
+    "  default:   console.log('Другой день');",
+    "}"
+  ].join("\n")
+});
+
+/* 116 */
+QUESTIONS.push({
+  id:116, topic:"3.1 Синтаксис JS",
+  question:"Укажите оператор, который немедленно прерывает выполнение цикла.",
+  options:["continue","return","break","stop","exit"],
+  correct:2,
+  explain:"break немедленно прерывает цикл. continue пропускает текущую итерацию.",
+  example:[
+    "for (let i = 0; i < 10; i++) {",
+    "  if (i === 3) break;",
+    "  console.log(i); // 0, 1, 2",
+    "}"
+  ].join("\n")
+});
+
+/* 117 */
+QUESTIONS.push({
+  id:117, topic:"3.2 Типы и структуры данных",
+  question:"Укажите тип данных, который хранит текстовое значение.",
+  options:["number","boolean","string","symbol","bigint"],
+  correct:2,
+  explain:"string — строковый тип для текста.",
+  example:[
+    "const name = 'Аня';",
+    "const greeting = 'Привет, ' + name + '!';",
+    "console.log(typeof greeting); // 'string'"
+  ].join("\n")
+});
+
+/* 118 */
+QUESTIONS.push({
+  id:118, topic:"3.2 Типы и структуры данных",
+  question:"Укажите тип данных, который хранит логическое значение.",
+  options:["string","number","boolean","null","undefined"],
+  correct:2,
+  explain:"boolean принимает только true или false.",
+  example:[
+    "const isAdult = true;",
+    "if (isAdult) console.log('Доступ разрешён');",
+    "console.log(typeof isAdult); // 'boolean'"
+  ].join("\n")
+});
+
+/* 119 */
+QUESTIONS.push({
+  id:119, topic:"3.2 Типы и структуры данных",
+  question:"Укажите значение, которое возвращает переменная, объявленная, но не инициализированная.",
+  options:["null","0","undefined","NaN","false"],
+  correct:2,
+  explain:"Переменная без значения имеет тип и значение undefined. null — отдельное значение, присваивается явно.",
+  example:[
+    "let a;",
+    "console.log(a);        // undefined",
+    "console.log(typeof a); // 'undefined'",
+    "",
+    "let b = null;",
+    "console.log(b);        // null"
+  ].join("\n")
+});
+
+/* 120 */
+QUESTIONS.push({
+  id:120, topic:"3.2 Типы и структуры данных",
+  question:"Укажите тип данных, который хранит целые числа произвольной длины.",
+  options:["number","string","bigint","symbol","float"],
+  correct:2,
+  explain:"bigint хранит целые числа произвольной точности. Объявляется суффиксом n.",
+  example:[
+    "const big = 9007199254740993n;",
+    "console.log(big + 1n);   // 9007199254740994n",
+    "console.log(typeof big); // 'bigint'"
+  ].join("\n")
+});
+
+/* 121 */
+QUESTIONS.push({
+  id:121, topic:"3.2 Типы и структуры данных",
+  question:"Укажите оператор, который возвращает тип значения.",
+  options:["instanceof","typeof","type","getType","isType"],
+  correct:1,
+  explain:"typeof возвращает строку с типом значения. Для null возвращает 'object' (историческая особенность).",
+  example:[
+    "console.log(typeof 42);        // 'number'",
+    "console.log(typeof 'text');    // 'string'",
+    "console.log(typeof undefined); // 'undefined'",
+    "console.log(typeof null);      // 'object'",
+    "console.log(typeof {});        // 'object'"
+  ].join("\n")
+});
+
+/* 122 */
+QUESTIONS.push({
+  id:122, topic:"3.2 Типы и структуры данных",
+  question:"Укажите результат неявного преобразования типов при сложении числа и строки.",
+  options:["Число","Логическое значение","Строка","NaN","undefined"],
+  correct:2,
+  explain:"Оператор + при участии строки выполняет конкатенацию: число приводится к строке.",
+  example:[
+    "console.log(1 + '2');   // '12'",
+    "console.log('3' + 4);   // '34'",
+    "console.log('6' - 2);   // 4",
+    "console.log('6' * '2'); // 12"
+  ].join("\n")
+});
+
+/* 123 */
+QUESTIONS.push({
+  id:123, topic:"3.2 Типы и структуры данных",
+  question:"Укажите функцию, преобразующую строку в целое число.",
+  options:["parseFloat()","Number()","parseInt()","toString()","String()"],
+  correct:2,
+  explain:"parseInt(str) разбирает строку и возвращает целое число.",
+  example:[
+    "console.log(parseInt('42px'));   // 42",
+    "console.log(parseInt('3.99'));   // 3",
+    "console.log(parseFloat('3.99')); // 3.99",
+    "console.log(Number('42px'));     // NaN"
+  ].join("\n")
+});
+
+/* 124 */
+QUESTIONS.push({
+  id:124, topic:"3.2 Типы и структуры данных",
+  question:"Укажите структуру данных, которая хранит уникальные значения любого типа.",
+  options:["Map","Array","Set","Object","WeakMap"],
+  correct:2,
+  explain:"Set — коллекция уникальных значений. Дубликаты игнорируются.",
+  example:[
+    "const s = new Set([1, 2, 2, 3, 3]);",
+    "console.log(s);      // Set(3) {1, 2, 3}",
+    "console.log(s.size); // 3"
+  ].join("\n")
+});
+
+/* 125 */
+QUESTIONS.push({
+  id:125, topic:"3.2 Типы и структуры данных",
+  question:"Укажите структуру данных, которая хранит пары «ключ — значение» и позволяет использовать ключи любого типа.",
+  options:["Set","Array","Map","Object","WeakSet"],
+  correct:2,
+  explain:"Map хранит пары «ключ — значение» с ключами любого типа.",
+  example:[
+    "const m = new Map();",
+    "const key = { id: 1 };",
+    "m.set(key, 'значение');",
+    "m.set('name', 'Аня');",
+    "console.log(m.get(key)); // 'значение'",
+    "console.log(m.size);     // 2"
+  ].join("\n")
+});
+
+/* 126 */
+QUESTIONS.push({
+  id:126, topic:"3.2 Типы и структуры данных",
+  question:"Укажите структуру данных, которая хранит упорядоченный набор элементов.",
+  options:["Set","Map","Array","Object","WeakMap"],
+  correct:2,
+  explain:"Array — упорядоченная коллекция с доступом по индексу.",
+  example:[
+    "const arr = ['a', 'b', 'c'];",
+    "console.log(arr[0]);     // 'a'",
+    "console.log(arr.length); // 3"
+  ].join("\n")
+});
+
+/* 127 */
+QUESTIONS.push({
+  id:127, topic:"3.3 Массивы и методы",
+  question:"Укажите метод массива, который добавляет элемент в конец.",
+  options:["pop()","push()","shift()","unshift()","splice()"],
+  correct:1,
+  explain:"push() добавляет элементы в конец и возвращает новую длину.",
+  example:[
+    "const arr = [1, 2];",
+    "arr.push(3, 4);",
+    "console.log(arr); // [1, 2, 3, 4]"
+  ].join("\n")
+});
+
+/* 128 */
+QUESTIONS.push({
+  id:128, topic:"3.3 Массивы и методы",
+  question:"Укажите метод массива, который удаляет последний элемент.",
+  options:["push()","shift()","pop()","unshift()","slice()"],
+  correct:2,
+  explain:"pop() удаляет последний элемент и возвращает его.",
+  example:[
+    "const arr = [1, 2, 3];",
+    "const last = arr.pop();",
+    "console.log(last); // 3",
+    "console.log(arr);  // [1, 2]"
+  ].join("\n")
+});
+
+/* 129 */
+QUESTIONS.push({
+  id:129, topic:"3.3 Массивы и методы",
+  question:"Укажите метод массива, который удаляет первый элемент.",
+  options:["pop()","push()","shift()","unshift()","splice()"],
+  correct:2,
+  explain:"shift() удаляет первый элемент и возвращает его.",
+  example:[
+    "const arr = [1, 2, 3];",
+    "const first = arr.shift();",
+    "console.log(first); // 1",
+    "console.log(arr);   // [2, 3]"
+  ].join("\n")
+});
+
+/* 130 */
+QUESTIONS.push({
+  id:130, topic:"3.3 Массивы и методы",
+  question:"Укажите метод массива, который добавляет элемент в начало.",
+  options:["push()","pop()","unshift()","shift()","slice()"],
+  correct:2,
+  explain:"unshift() добавляет элементы в начало массива.",
+  example:[
+    "const arr = [3, 4];",
+    "arr.unshift(1, 2);",
+    "console.log(arr); // [1, 2, 3, 4]"
+  ].join("\n")
+});
+
+/* 131 */
+QUESTIONS.push({
+  id:131, topic:"3.3 Массивы и методы",
+  question:"Укажите метод массива, который создаёт новый массив, применяя функцию к каждому элементу.",
+  options:["forEach()","filter()","map()","reduce()","find()"],
+  correct:2,
+  explain:"map() создаёт новый массив той же длины с результатами вызова функции.",
+  example:[
+    "const nums = [1, 2, 3];",
+    "const doubled = nums.map(function(n){ return n * 2; });",
+    "console.log(doubled); // [2, 4, 6]",
+    "console.log(nums);    // [1, 2, 3]"
+  ].join("\n")
+});
+
+/* 132 */
+QUESTIONS.push({
+  id:132, topic:"3.3 Массивы и методы",
+  question:"Укажите метод массива, который создаёт новый массив из элементов, прошедших проверку.",
+  options:["map()","filter()","forEach()","reduce()","find()"],
+  correct:1,
+  explain:"filter() возвращает новый массив из элементов, для которых коллбэк вернул true.",
+  example:[
+    "const nums = [1, 2, 3, 4, 5];",
+    "const even = nums.filter(function(n){ return n % 2 === 0; });",
+    "console.log(even); // [2, 4]"
+  ].join("\n")
+});
+
+/* 133 */
+QUESTIONS.push({
+  id:133, topic:"3.3 Массивы и методы",
+  question:"Укажите метод массива, который сворачивает массив к одному значению.",
+  options:["map()","filter()","reduce()","forEach()","find()"],
+  correct:2,
+  explain:"reduce() сворачивает массив к одному значению через аккумулятор.",
+  example:[
+    "const nums = [1, 2, 3, 4];",
+    "const sum = nums.reduce(function(acc, n){ return acc + n; }, 0);",
+    "console.log(sum); // 10"
+  ].join("\n")
+});
+
+/* 134 */
+QUESTIONS.push({
+  id:134, topic:"3.3 Массивы и методы",
+  question:"Укажите метод массива, который возвращает первый элемент, удовлетворяющий условию.",
+  options:["filter()","map()","find()","reduce()","indexOf()"],
+  correct:2,
+  explain:"find() возвращает первый элемент, для которого коллбэк вернул true, или undefined.",
+  example:[
+    "const users = [{ id: 1 }, { id: 2 }];",
+    "const user = users.find(function(u){ return u.id === 2; });",
+    "console.log(user); // { id: 2 }"
+  ].join("\n")
+});
+
+/* 135 */
+QUESTIONS.push({
+  id:135, topic:"3.3 Массивы и методы",
+  question:"Укажите метод массива, который перебирает элементы без возврата нового массива.",
+  options:["map()","filter()","forEach()","reduce()","find()"],
+  correct:2,
+  explain:"forEach() перебирает элементы и возвращает undefined (для побочных эффектов).",
+  example:[
+    "const nums = [1, 2, 3];",
+    "nums.forEach(function(n, i){",
+    "  console.log(i + ': ' + n);",
+    "});"
+  ].join("\n")
+});
+
+/* 136 */
+QUESTIONS.push({
+  id:136, topic:"3.3 Массивы и методы",
+  question:"Укажите свойство массива, которое возвращает количество элементов.",
+  options:["size","count","length","total","index"],
+  correct:2,
+  explain:"length — число элементов массива.",
+  example:[
+    "const arr = [10, 20, 30];",
+    "console.log(arr.length); // 3",
+    "arr.length = 1;",
+    "console.log(arr);        // [10]"
+  ].join("\n")
+});
+
+/* 137 */
+QUESTIONS.push({
+  id:137, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите ключевое слово, которым объявляется функция.",
+  options:["func","def","function","method","lambda"],
+  correct:2,
+  explain:"Функция объявляется ключевым словом function.",
+  example:[
+    "function greet(name) {",
+    "  return 'Привет, ' + name;",
+    "}",
+    "console.log(greet('Аня')); // 'Привет, Аня'"
+  ].join("\n")
+});
+
+/* 138 */
+QUESTIONS.push({
+  id:138, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите синтаксис стрелочной функции.",
+  options:["function() {}","() => {}","() -> {}","{}  => ()","{}  ->  ()"],
+  correct:1,
+  explain:"Стрелочная функция записывается как (параметры) => тело.",
+  example:[
+    "const sum = (a, b) => a + b;",
+    "console.log(sum(2, 3)); // 5",
+    "",
+    "const log = msg => { console.log(msg); };",
+    "log('Привет');"
+  ].join("\n")
+});
+
+/* 139 */
+QUESTIONS.push({
+  id:139, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите, что возвращает функция, если в ней нет оператора return.",
+  options:["null","0","undefined","NaN","false"],
+  correct:2,
+  explain:"Без return функция возвращает undefined.",
+  example:[
+    "function noReturn() { const x = 42; }",
+    "console.log(noReturn()); // undefined"
+  ].join("\n")
+});
+
+/* 140 */
+QUESTIONS.push({
+  id:140, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите, что произойдёт при вызове функции до её объявления через function declaration.",
+  options:["Возникнет ошибка","Функция будет доступна","Функция вернёт undefined","Функция не выполнится","Функция выполнится дважды"],
+  correct:1,
+  explain:"Function declaration поднимается (hoisting): доступна до места объявления.",
+  example:[
+    "sayHi(); // работает",
+    "function sayHi() { console.log('Hi!'); }",
+    "",
+    "// const sayBye = () => console.log('Bye');",
+    "// sayBye(); // ReferenceError"
+  ].join("\n")
+});
+
+/* 141 */
+QUESTIONS.push({
+  id:141, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите особенность стрелочной функции.",
+  options:["Не может принимать аргументы","Не имеет собственного this","Не может возвращать значение","Не может быть анонимной","Не может быть передана как аргумент"],
+  correct:1,
+  explain:"Стрелочная функция не имеет собственного this — берёт его из внешней области.",
+  example:[
+    "const obj = {",
+    "  name: 'Аня',",
+    "  regular: function() { console.log(this.name); },",
+    "  arrow: () => { console.log(this.name); }",
+    "};",
+    "obj.regular(); // 'Аня'",
+    "obj.arrow();   // undefined"
+  ].join("\n")
+});
+
+/* 142 */
+QUESTIONS.push({
+  id:142, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите, что такое замыкание в JavaScript.",
+  options:["Функция, вызывающая саму себя","Функция без параметров","Функция, сохраняющая доступ к переменным из внешней области видимости","Функция, объявленная внутри объекта","Функция, возвращающая другую функцию"],
+  correct:2,
+  explain:"Замыкание — функция, сохраняющая доступ к переменным из внешней области видимости.",
+  example:[
+    "function makeCounter() {",
+    "  let count = 0;",
+    "  return function() { count++; return count; };",
+    "}",
+    "const c = makeCounter();",
+    "console.log(c()); // 1",
+    "console.log(c()); // 2"
+  ].join("\n")
+});
+
+/* 143 */
+QUESTIONS.push({
+  id:143, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите область видимости переменной, объявленной через let внутри блока.",
+  options:["Функция","Блок","Глобальная","Модуль","Класс"],
+  correct:1,
+  explain:"let имеет блочную область видимости.",
+  example:[
+    "{",
+    "  let blockVar = 'внутри';",
+    "  console.log(blockVar); // 'внутри'",
+    "}",
+    "// console.log(blockVar); // ReferenceError"
+  ].join("\n")
+});
+
+/* 144 */
+QUESTIONS.push({
+  id:144, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите область видимости переменной, объявленной через var внутри функции.",
+  options:["Блок","Функция","Глобальная","Модуль","Класс"],
+  correct:1,
+  explain:"var имеет функциональную область видимости.",
+  example:[
+    "function demo() {",
+    "  if (true) { var x = 10; }",
+    "  console.log(x); // 10",
+    "}",
+    "demo();"
+  ].join("\n")
+});
+
+/* 145 */
+QUESTIONS.push({
+  id:145, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите параметр функции, который собирает все переданные аргументы в массив.",
+  options:["Spread-оператор","Default-параметр","Rest-параметр (...args)","Destructuring","Arguments-объект"],
+  correct:2,
+  explain:"Rest-параметр ...args собирает все аргументы в настоящий массив.",
+  example:[
+    "function sum(...nums) {",
+    "  return nums.reduce(function(a, b){ return a + b; }, 0);",
+    "}",
+    "console.log(sum(1, 2, 3)); // 6"
+  ].join("\n")
+});
+
+/* 146 */
+QUESTIONS.push({
+  id:146, topic:"3.4 Функции, область видимости, замыкания",
+  question:"Укажите, что делает spread-оператор при передаче массива в функцию.",
+  options:["Сворачивает аргументы в массив","Разворачивает массив в отдельные аргументы","Копирует массив","Сортирует массив","Фильтрует массив"],
+  correct:1,
+  explain:"Spread-оператор ... разворачивает массив в отдельные аргументы.",
+  example:[
+    "const a = [1, 2];",
+    "const b = [3, 4];",
+    "console.log(a.concat(b)); // [1, 2, 3, 4]"
+  ].join("\n")
+});
+
+/* 147 */
+QUESTIONS.push({
+  id:147, topic:"3.5 Объекты, this",
+  question:"Укажите способ создания объекта в JavaScript.",
+  options:["[]","()","{}","<>","new Object[]"],
+  correct:2,
+  explain:"Литерал объекта создаётся фигурными скобками {} с парами «ключ: значение».",
+  example:[
+    "const user = {",
+    "  name: 'Аня',",
+    "  greet: function() { return 'Привет!'; }",
+    "};",
+    "console.log(user.name);    // 'Аня'",
+    "console.log(user.greet()); // 'Привет!'"
+  ].join("\n")
+});
+
+/* 148 */
+QUESTIONS.push({
+  id:148, topic:"3.5 Объекты, this",
+  question:"Укажите синтаксис доступа к свойству объекта по имени.",
+  options:["object->property","object::property","object.property","object[property] (только для строк)","object->property"],
+  correct:2,
+  explain:"Доступ по имени — через точку: object.property.",
+  example:[
+    "const car = { brand: 'Toyota', year: 2020 };",
+    "console.log(car.brand);   // 'Toyota'",
+    "console.log(car['year']); // 2020"
+  ].join("\n")
+});
+
+/* 149 */
+QUESTIONS.push({
+  id:149, topic:"3.5 Объекты, this",
+  question:"Укажите синтаксис доступа к свойству объекта по переменной-ключу.",
+  options:["object.key","object[key]","object->key","object::key","object(key)"],
+  correct:1,
+  explain:"Если имя свойства в переменной, используется object[key].",
+  example:[
+    "const user = { name: 'Аня' };",
+    "const field = 'name';",
+    "console.log(user[field]); // 'Аня'",
+    "console.log(user.field);  // undefined"
+  ].join("\n")
+});
+
+/* 150 */
+QUESTIONS.push({
+  id:150, topic:"3.5 Объекты, this",
+  question:"Укажите, на что указывает this в методе объекта.",
+  options:["На глобальный объект","На функцию","На объект, в котором вызван метод","На undefined","На родительский объект"],
+  correct:2,
+  explain:"При вызове obj.method() this указывает на obj.",
+  example:[
+    "const user = {",
+    "  name: 'Аня',",
+    "  greet: function() { console.log('Привет, ' + this.name); }",
+    "};",
+    "user.greet(); // 'Привет, Аня'"
+  ].join("\n")
+});
+
+/* 151 */
+QUESTIONS.push({
+  id:151, topic:"3.5 Объекты, this",
+  question:"Укажите, на что указывает this в стрелочной функции.",
+  options:["На саму функцию","На this из внешней области видимости","На глобальный объект","На undefined","На объект-родитель"],
+  correct:1,
+  explain:"Стрелочная функция берёт this из лексического окружения.",
+  example:[
+    "const obj = {",
+    "  name: 'Аня',",
+    "  regular: function() {",
+    "    const arrow = () => console.log(this.name);",
+    "    arrow(); // 'Аня'",
+    "  }",
+    "};",
+    "obj.regular();"
+  ].join("\n")
+});
+
+/* 152 */
+QUESTIONS.push({
+  id:152, topic:"3.5 Объекты, this",
+  question:"Укажите метод, который привязывает this к объекту и возвращает новую функцию.",
+  options:["call()","apply()","bind()","attach()","link()"],
+  correct:2,
+  explain:"bind() возвращает новую функцию с привязанным this.",
+  example:[
+    "function greet() { console.log('Привет, ' + this.name); }",
+    "const user = { name: 'Аня' };",
+    "const bound = greet.bind(user);",
+    "bound(); // 'Привет, Аня'"
+  ].join("\n")
+});
+
+/* 153 */
+QUESTIONS.push({
+  id:153, topic:"3.5 Объекты, this",
+  question:"Укажите метод, который вызывает функцию с указанным this и аргументами, переданными списком.",
+  options:["apply()","call()","bind()","invoke()","run()"],
+  correct:1,
+  explain:"call(thisArg, arg1, arg2, ...) вызывает функцию с аргументами по одному.",
+  example:[
+    "function introduce(greeting, punctuation) {",
+    "  console.log(greeting + ', ' + this.name + punctuation);",
+    "}",
+    "const user = { name: 'Аня' };",
+    "introduce.call(user, 'Привет', '!'); // 'Привет, Аня!'"
+  ].join("\n")
+});
+
+/* 154 */
+QUESTIONS.push({
+  id:154, topic:"3.5 Объекты, this",
+  question:"Укажите метод, который вызывает функцию с указанным this и аргументами, переданными массивом.",
+  options:["call()","bind()","apply()","invoke()","run()"],
+  correct:2,
+  explain:"apply(thisArg, [args]) вызывает функцию с аргументами-массивом.",
+  example:[
+    "function introduce(greeting, punctuation) {",
+    "  console.log(greeting + ', ' + this.name + punctuation);",
+    "}",
+    "const user = { name: 'Аня' };",
+    "introduce.apply(user, ['Привет', '!']); // 'Привет, Аня!'"
+  ].join("\n")
+});
+
+/* ============ ЛОГИКА ============ */
+var TOTAL = QUESTIONS.length;
+var current = 0;
+var answers = new Array(TOTAL);
+for (var i = 0; i < TOTAL; i++) answers[i] = null;
+var finished = false;
+
+var quizEl = document.getElementById('quiz');
+var progressFill = document.getElementById('progressFill');
+var counterEl = document.getElementById('counter');
+var resultEl = document.getElementById('result');
+var scoreEl = document.getElementById('score');
+var scoreNoteEl = document.getElementById('scoreNote');
+var reviewEl = document.getElementById('review');
+var restartBtn = document.getElementById('restart');
+
+function escapeHtml(s){
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+function updateProgress(){
+  var answered = 0;
+  for (var i = 0; i < TOTAL; i++) if (answers[i] !== null) answered++;
+  progressFill.style.width = (answered / TOTAL * 100) + '%';
+  counterEl.textContent = 'Вопрос ' + Math.min(current+1, TOTAL) + ' из ' + TOTAL + ' · отвечено ' + answered;
+}
+
+function renderQuestion(){
+  if (finished){ renderResult(); return; }
+  var q = QUESTIONS[current];
+  var chosen = answers[current];
+  var answered = chosen !== null;
+
+  var optsHtml = '';
+  for (var i = 0; i < q.options.length; i++){
+    var cls = 'opt';
+    if (answered){
+      cls += ' disabled';
+      if (i === q.correct) cls += ' correct';
+      else if (i === chosen) cls += ' wrong';
+    }
+    optsHtml += '<label class="' + cls + '">' +
+      '<input type="radio" name="q' + q.id + '" value="' + i + '"' +
+      (chosen === i ? ' checked' : '') + (answered ? ' disabled' : '') + '>' +
+      '<span>' + escapeHtml(q.options[i]) + '</span>' +
+      '</label>';
+  }
+
+  var feedback = '';
+  if (answered){
+    var isOk = chosen === q.correct;
+    feedback = '<div class="feedback show ' + (isOk ? 'ok' : 'bad') + '">' +
+      '<h4>' + (isOk ? '✓ Верно' : '✗ Неверно') + '</h4>' +
+      '<p class="explain">' + escapeHtml(q.explain) + '</p>' +
+      '<pre>' + escapeHtml(q.example) + '</pre>' +
+      '</div>';
+  }
+
+  quizEl.innerHTML =
+    '<div class="card">' +
+      '<div class="topic">' + escapeHtml(q.topic) + '</div>' +
+      '<h2 class="qtext">' + (current+1) + '. ' + escapeHtml(q.question) + '</h2>' +
+      '<div class="opts" id="opts">' + optsHtml + '</div>' +
+      '<div class="actions">' +
+        '<button class="primary" id="checkBtn"' + (answered ? ' disabled' : '') + '>Проверить</button>' +
+        '<button class="ghost" id="nextBtn"' + (answered ? '' : ' disabled') + '>' +
+          (current === TOTAL-1 ? 'Завершить' : 'Далее →') +
+        '</button>' +
+      '</div>' +
+      feedback +
+    '</div>';
+
+  var radios = quizEl.querySelectorAll('input[type=radio]');
+  for (var r = 0; r < radios.length; r++){
+    radios[r].addEventListener('change', function(e){
+      answers[current] = Number(e.target.value);
+      var cb = document.getElementById('checkBtn');
+      if (cb) cb.disabled = false;
+    });
+  }
+  var checkBtn = document.getElementById('checkBtn');
+  if (checkBtn) checkBtn.addEventListener('click', function(){
+    if (answers[current] === null) return;
+    renderQuestion(); updateProgress();
+  });
+  var nextBtn = document.getElementById('nextBtn');
+  if (nextBtn) nextBtn.addEventListener('click', function(){
+    if (current < TOTAL - 1){
+      current++; renderQuestion(); updateProgress();
+      window.scrollTo({top:0, behavior:'smooth'});
+    } else { finished = true; renderResult(); }
+  });
+  updateProgress();
+}
+
+function renderResult(){
+  quizEl.innerHTML = '';
+  var correctCount = 0;
+  for (var i = 0; i < TOTAL; i++) if (answers[i] === QUESTIONS[i].correct) correctCount++;
+  var pct = Math.round(correctCount / TOTAL * 100);
+  scoreEl.innerHTML = correctCount + ' из ' + TOTAL + ' <small>(' + pct + '%)</small>';
+  var note = pct >= 90 ? 'Отлично!' : pct >= 70 ? 'Хорошо.' : pct >= 50 ? 'Удовлетворительно.' : 'Пока слабо.';
+  scoreNoteEl.textContent = note;
+
+  var html = '';
+  for (var j = 0; j < TOTAL; j++){
+    var q = QUESTIONS[j];
+    var ok = answers[j] === q.correct;
+    var chosenText = answers[j] !== null ? q.options[answers[j]] : '— не отвечено —';
+    var correctText = q.options[q.correct];
+    html += '<div class="row ' + (ok ? 'ok' : 'bad') + '">' +
+      '<div class="n">' + (j+1) + '.</div><div>' +
+      '<div><strong>' + (ok ? '✓' : '✗') + '</strong> ' + escapeHtml(q.question) + '</div>' +
+      '<div style="color:var(--muted);margin-top:4px">Ваш ответ: ' + escapeHtml(chosenText) +
+      (ok ? '' : ' · Правильно: ' + escapeHtml(correctText)) + '</div>' +
+      '</div></div>';
+  }
+  reviewEl.innerHTML = html;
+  resultEl.classList.add('show');
+  progressFill.style.width = '100%';
+  counterEl.textContent = 'Завершено · ' + correctCount + ' из ' + TOTAL;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+restartBtn.addEventListener('click', function(){
+  current = 0; finished = false;
+  for (var i = 0; i < TOTAL; i++) answers[i] = null;
+  resultEl.classList.remove('show');
+  renderQuestion();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
