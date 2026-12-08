@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест JS 3.6-3.14 (155-208)</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--accent:#7c3aed;--ok:#15803d;--ok-soft:#e6f6ec;--bad:#b91c1c;--bad-soft:#fdeaea;--border:#e5e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+  header h1{font-size:1.5rem;margin:0 0 6px}
+  header p{color:var(--muted);margin:0 0 18px}
+  .bar{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--border)}
+  .bar-inner{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .progress{flex:1;min-width:180px;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+  .progress>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+  .counter{font-size:.9rem;color:var(--muted);white-space:nowrap}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-top:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .topic{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-weight:700;margin-bottom:8px}
+  .qtext{font-size:1.08rem;font-weight:600;margin:0 0 16px}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:#c4b5fd;background:#faf8ff}
+  .opt input{margin-top:4px;accent-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.disabled{cursor:default}
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  button{font:inherit;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid transparent;font-weight:600}
+  button.primary{background:var(--accent);color:#fff}
+  button.primary:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:#fff;border-color:var(--border);color:var(--ink)}
+  button.ghost:disabled{opacity:.45;cursor:not-allowed}
+  .feedback{margin-top:16px;border-radius:12px;padding:14px 16px;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--ok-soft);border:1px solid #bfe3cc}
+  .feedback.bad{background:var(--bad-soft);border:1px solid #f3c6c6}
+  .feedback h4{margin:0 0 6px;font-size:.98rem}
+  .feedback.ok h4{color:var(--ok)}
+  .feedback.bad h4{color:var(--bad)}
+  .feedback .explain{margin:6px 0 0}
+  .feedback pre{margin:10px 0 0;background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow:auto;font-size:.86rem;line-height:1.5;white-space:pre-wrap}
+  .result{display:none;margin-top:18px}
+  .result.show{display:block}
+  .score{font-size:1.15rem;font-weight:700;margin:0 0 6px}
+  .score small{font-weight:400;color:var(--muted);font-size:.9rem}
+  .review{margin-top:14px;display:grid;gap:8px}
+  .review .row{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border)}
+  .review .row .n{font-weight:700;min-width:2.2em;color:var(--muted)}
+  .review .row.bad{border-color:#f3c6c6;background:var(--bad-soft)}
+  .review .row.ok{border-color:#bfe3cc;background:var(--ok-soft)}
+  footer{margin-top:26px;color:var(--muted);font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Тест JS 3.6-3.14 (155-208)</h1>
+    <p>54 вопроса. Варианты ответа перемешиваются. После ответа — разбор с примером.</p>
+  </header>
+  <div class="bar">
+    <div class="bar-inner">
+      <div class="progress"><i id="progressFill"></i></div>
+      <div class="counter" id="counter">Вопрос 1 из 54</div>
+    </div>
+  </div>
+  <main id="quiz"></main>
+  <section class="result card" id="result">
+    <p class="score" id="score"></p>
+    <p id="scoreNote" style="color:var(--muted);margin:0 0 10px"></p>
+    <div class="review" id="review"></div>
+    <div class="actions"><button class="primary" id="restart">Пройти заново</button></div>
+  </section>
+  <footer>Автономный тест</footer>
+</div>
+
+<script>
+"use strict";
+var NL = String.fromCharCode(10);
+var LT = String.fromCharCode(60);
+var GT = String.fromCharCode(62);
+var SLASH = String.fromCharCode(47);
+
+function lines(a){ return a.join(NL); }
+function tag(n){ return LT + n + GT; }
+function tagClose(n){ return LT + SLASH + n + GT; }
+
+var QUESTIONS = [];
+
+QUESTIONS.push({
+  id:155, topic:"3.6-3.7 Прототипы, классы",
+  question:"Укажите, что такое прототип в JavaScript.",
+  options:["Копия объекта","Ссылка на функцию","Объект, от которого наследуются свойства и методы","Тип данных","Свойство массива"],
+  correct:2,
+  explain:"Прототип — объект, от которого наследуются свойства и методы. Поиск идёт по цепочке прототипов до null.",
+  example: lines([
+    "const animal = { eats: true };",
+    "const dog = Object.create(animal);",
+    "dog.barks = true;",
+    "console.log(dog.eats);  // true (из прототипа)",
+    "console.log(dog.barks); // true (собственное)"
+  ])
+});
+
+QUESTIONS.push({
+  id:156, topic:"3.6-3.7 Прототипы, классы",
+  question:"Укажите свойство, через которое объект ссылается на свой прототип.",
+  options:["prototype","constructor","__proto__","parent","super"],
+  correct:2,
+  explain:"Объект ссылается на прототип через __proto__ (или Object.getPrototypeOf). prototype — свойство функции-конструктора.",
+  example: lines([
+    "const proto = { hello: function(){ return 'hi'; } };",
+    "const obj = Object.create(proto);",
+    "console.log(obj.__proto__ === proto); // true"
+  ])
+});
+
+QUESTIONS.push({
+  id:157, topic:"3.6-3.7 Прототипы, классы",
+  question:"Укажите свойство функции-конструктора, которое становится прототипом создаваемых объектов.",
+  options:["__proto__","constructor","prototype","parent","super"],
+  correct:2,
+  explain:"prototype функции-конструктора становится прототипом объектов, созданных через new.",
+  example: lines([
+    "function User(name){ this.name = name; }",
+    "User.prototype.greet = function(){ return 'Привет, ' + this.name; };",
+    "const u = new User('Аня');",
+    "console.log(u.greet()); // 'Привет, Аня'"
+  ])
+});
+
+QUESTIONS.push({
+  id:158, topic:"3.6-3.7 Прототипы, классы",
+  question:"Укажите ключевое слово для объявления класса.",
+  options:["object","struct","class","type","define"],
+  correct:2,
+  explain:"Класс объявляется ключевым словом class.",
+  example: lines([
+    "class User {",
+    "  constructor(name){ this.name = name; }",
+    "  greet(){ return 'Привет, ' + this.name; }",
+    "}",
+    "const u = new User('Аня');",
+    "console.log(u.greet()); // 'Привет, Аня'"
+  ])
+});
+
+QUESTIONS.push({
+  id:159, topic:"3.6-3.7 Прототипы, классы",
+  question:"Укажите метод класса, который вызывается при создании объекта.",
+  options:["init","create","constructor","new","build"],
+  correct:2,
+  explain:"constructor вызывается автоматически при создании объекта через new.",
+  example: lines([
+    "class Point {",
+    "  constructor(x, y){ this.x = x; this.y = y; }",
+    "}",
+    "const p = new Point(2, 3);",
+    "console.log(p.x, p.y); // 2 3"
+  ])
+});
+
+QUESTIONS.push({
+  id:160, topic:"3.6-3.7 Прототипы, классы",
+  question:"Укажите ключевое слово для наследования класса.",
+  options:["inherits","implements","extends","super","derive"],
+  correct:2,
+  explain:"Наследование класса объявляется через extends.",
+  example: lines([
+    "class Animal { speak(){ return '...'; } }",
+    "class Dog extends Animal { speak(){ return 'Гав'; } }",
+    "console.log(new Dog().speak()); // 'Гав'"
+  ])
+});
+
+QUESTIONS.push({
+  id:161, topic:"3.6-3.7 Прототипы, классы",
+  question:"Укажите ключевое слово для вызова конструктора родительского класса.",
+  options:["parent","base","super","this","extends"],
+  correct:2,
+  explain:"super(...) вызывает конструктор родителя; super.method() — метод родителя.",
+  example: lines([
+    "class Animal {",
+    "  constructor(name){ this.name = name; }",
+    "}",
+    "class Dog extends Animal {",
+    "  constructor(name){ super(name); }",
+    "}",
+    "console.log(new Dog('Рекс').name); // 'Рекс'"
+  ])
+});
+
+QUESTIONS.push({
+  id:162, topic:"3.6-3.7 Прототипы, классы",
+  question:"Укажите, что произойдёт при попытке создать объект класса без вызова super() в конструкторе-наследнике.",
+  options:["Объект создастся без свойств родителя","super() вызовется автоматически","Возникнет ошибка","Конструктор родителя не выполнится","Объект создастся с undefined-свойствами"],
+  correct:2,
+  explain:"В наследнике при наличии constructor нужно вызвать super() до обращения к this. Иначе ReferenceError.",
+  example: lines([
+    "class A {}",
+    "class B extends A {",
+    "  constructor(){",
+    "    // super(); // без него — ошибка",
+    "    this.x = 1;",
+    "  }",
+    "}"
+  ])
+});
+
+QUESTIONS.push({
+  id:163, topic:"3.8-3.9 Асинхронность, модули",
+  question:"Укажите, что такое асинхронность в JavaScript.",
+  options:["Выполнение операций параллельно в нескольких потоках","Выполнение операции без блокировки основного потока","Задержка выполнения кода","Последовательное выполнение операций","Выполнение кода только после загрузки страницы"],
+  correct:1,
+  explain:"Асинхронность — выполнение операции без блокировки основного потока; результат приходит позже.",
+  example: lines([
+    "console.log('start');",
+    "setTimeout(function(){ console.log('later'); }, 1000);",
+    "console.log('end');",
+    "// start, end, later"
+  ])
+});
+
+QUESTIONS.push({
+  id:164, topic:"3.8-3.9 Асинхронность, модули",
+  question:"Укажите объект, который представляет результат асинхронной операции.",
+  options:["Async","Callback","Promise","Event","Task"],
+  correct:2,
+  explain:"Promise — объект результата асинхронной операции: pending, fulfilled, rejected.",
+  example: lines([
+    "const p = new Promise(function(resolve){",
+    "  setTimeout(function(){ resolve(42); }, 500);",
+    "});",
+    "p.then(function(v){ console.log(v); }); // 42"
+  ])
+});
+
+QUESTIONS.push({
+  id:165, topic:"3.8-3.9 Асинхронность, модули",
+  question:"Укажите метод промиса, который вызывается при успешном завершении.",
+  options:["catch()","then()","finally()","done()","success()"],
+  correct:1,
+  explain:"then() регистрирует обработчик успешного завершения (и опционально ошибки).",
+  example: lines([
+    "Promise.resolve(10)",
+    "  .then(function(v){ console.log('ok', v); })",
+    "  .catch(function(e){ console.log('err', e); });"
+  ])
+});
+
+QUESTIONS.push({
+  id:166, topic:"3.8-3.9 Асинхронность, модули",
+  question:"Укажите метод промиса, который вызывается при ошибке.",
+  options:["then()","finally()","catch()","fail()","error()"],
+  correct:2,
+  explain:"catch() регистрирует обработчик ошибки (отклонения промиса).",
+  example: lines([
+    "Promise.reject(new Error('boom'))",
+    "  .then(function(){ console.log('ok'); })",
+    "  .catch(function(e){ console.log('Ошибка:', e.message); });"
+  ])
+});
+
+QUESTIONS.push({
+  id:167, topic:"3.8-3.9 Асинхронность, модули",
+  question:"Укажите ключевое слово, которое делает функцию асинхронной.",
+  options:["await","defer","async","promise","yield"],
+  correct:2,
+  explain:"async перед функцией делает её асинхронной: она возвращает промис, внутри можно использовать await.",
+  example: lines([
+    "async function load(){ return 42; }",
+    "load().then(function(v){ console.log(v); }); // 42"
+  ])
+});
+
+QUESTIONS.push({
+  id:168, topic:"3.8-3.9 Асинхронность, модули",
+  question:"Укажите директиву, которой модуль экспортирует значение.",
+  options:["import","require","export","include","module"],
+  correct:2,
+  explain:"export экспортирует значение из модуля; import импортирует его в другой модуль.",
+  example: lines([
+    "// math.js",
+    "export const PI = 3.14;",
+    "export function sum(a, b){ return a + b; }"
+  ])
+});
+
+QUESTIONS.push({
+  id:169, topic:"3.10 BOM, DOM",
+  question:"Укажите, что представляет собой объект window в браузере.",
+  options:["Объект текущего HTML-документа","Объект для работы с формами","Глобальный объект, представляющий окно браузера","Объект для работы с историей переходов","Объект для работы с хранилищем"],
+  correct:2,
+  explain:"window — глобальный объект окна браузера. Через него доступны document, location, history, localStorage и др.",
+  example: lines([
+    "console.log(window.innerWidth);",
+    "console.log(window.location.href);"
+  ])
+});
+
+QUESTIONS.push({
+  id:170, topic:"3.10 BOM, DOM",
+  question:"Укажите, что представляет собой объект document.",
+  options:["Окно браузера","Хранилище данных","Корневой объект HTML-документа","Объект истории переходов","Объект навигации"],
+  correct:2,
+  explain:"document — корневой объект HTML-документа, точка входа в DOM.",
+  example: lines([
+    "console.log(document.title);",
+    "console.log(document.body.tagName); // 'BODY'"
+  ])
+});
+
+QUESTIONS.push({
+  id:171, topic:"3.10 BOM, DOM",
+  question:"Укажите метод, который возвращает элемент по его идентификатору.",
+  options:["querySelector()","getElementsByClassName()","getElementById()","getElementsByTagName()","querySelectorAll()"],
+  correct:2,
+  explain:"getElementById(id) возвращает элемент с указанным id или null.",
+  example: lines([
+    "// HTML: " + tag("div") + " id='app'" + tagClose("div"),
+    "const app = document.getElementById('app');",
+    "console.log(app);"
+  ])
+});
+
+QUESTIONS.push({
+  id:172, topic:"3.10 BOM, DOM",
+  question:"Укажите метод, который возвращает первый элемент, соответствующий CSS-селектору.",
+  options:["querySelectorAll()","querySelector()","getElementById()","getElementsByTagName()","getElementsByClassName()"],
+  correct:1,
+  explain:"querySelector(selector) возвращает первый подходящий элемент или null.",
+  example: lines([
+    "const first = document.querySelector('.item');",
+    "console.log(first); // первый элемент с классом item"
+  ])
+});
+
+QUESTIONS.push({
+  id:173, topic:"3.10 BOM, DOM",
+  question:"Укажите метод, который возвращает все элементы, соответствующие CSS-селектору.",
+  options:["querySelector()","getElementById()","querySelectorAll()","getElementsByTagName()","getElementsByClassName()"],
+  correct:2,
+  explain:"querySelectorAll(selector) возвращает статический NodeList всех подходящих элементов.",
+  example: lines([
+    "const items = document.querySelectorAll('.item');",
+    "items.forEach(function(el){ el.classList.add('active'); });"
+  ])
+});
+
+QUESTIONS.push({
+  id:174, topic:"3.10 BOM, DOM",
+  question:"Укажите свойство, через которое доступен родительский элемент узла.",
+  options:["childNode","nextSibling","parentNode","previousSibling","firstChild"],
+  correct:2,
+  explain:"parentNode (и parentElement) даёт доступ к родителю.",
+  example: lines([
+    "const el = document.querySelector('.item');",
+    "console.log(el.parentNode);",
+    "console.log(el.parentElement);"
+  ])
+});
+
+QUESTIONS.push({
+  id:175, topic:"3.10 BOM, DOM",
+  question:"Укажите свойство, через которое доступен первый дочерний элемент узла.",
+  options:["lastElementChild","parentElement","firstElementChild","nextElementSibling","children"],
+  correct:2,
+  explain:"firstElementChild — первый дочерний элемент (без текстовых узлов).",
+  example: lines([
+    "const list = document.querySelector('ul');",
+    "console.log(list.firstElementChild);",
+    "console.log(list.children.length);"
+  ])
+});
+
+QUESTIONS.push({
+  id:176, topic:"3.10 BOM, DOM",
+  question:"Укажите свойство, через которое доступен следующий соседний элемент узла.",
+  options:["previousElementSibling","parentElement","nextElementSibling","firstElementChild","children"],
+  correct:2,
+  explain:"nextElementSibling — следующий соседний элемент на том же уровне.",
+  example: lines([
+    "const first = document.querySelector('.item');",
+    "const second = first.nextElementSibling;",
+    "console.log(second);"
+  ])
+});
+
+QUESTIONS.push({
+  id:177, topic:"3.10 BOM, DOM",
+  question:"Укажите метод, который создаёт новый HTML-элемент.",
+  options:["createNode()","newElement()","createElement()","appendElement()","insertElement()"],
+  correct:2,
+  explain:"document.createElement(tagName) создаёт новый элемент, ещё не вставленный в DOM.",
+  example: lines([
+    "const li = document.createElement('li');",
+    "li.textContent = 'Новый пункт';",
+    "console.log(li);"
+  ])
+});
+
+QUESTIONS.push({
+  id:178, topic:"3.10 BOM, DOM",
+  question:"Укажите метод, который добавляет элемент в конец родительского узла.",
+  options:["insertBefore()","removeChild()","appendChild()","replaceChild()","append()"],
+  correct:2,
+  explain:"appendChild(node) добавляет узел в конец детей родителя.",
+  example: lines([
+    "const ul = document.querySelector('ul');",
+    "const li = document.createElement('li');",
+    "li.textContent = 'Новый';",
+    "ul.appendChild(li);"
+  ])
+});
+
+QUESTIONS.push({
+  id:179, topic:"3.10 BOM, DOM",
+  question:"Укажите метод, который удаляет элемент из DOM.",
+  options:["delete()","removeChild() (без аргумента)","remove()","clear()","detach()"],
+  correct:2,
+  explain:"Современный способ — el.remove(). Также можно parent.removeChild(el).",
+  example: lines([
+    "const el = document.querySelector('.item');",
+    "el.remove();"
+  ])
+});
+
+QUESTIONS.push({
+  id:180, topic:"3.10 BOM, DOM",
+  question:"Укажите свойство, через которое задаётся или читается HTML-содержимое элемента вместе с тегами.",
+  options:["textContent","innerText","innerHTML","outerHTML","value"],
+  correct:2,
+  explain:"innerHTML читает/задаёт HTML-разметку внутри элемента. textContent — только текст.",
+  example: lines([
+    "const box = document.querySelector('.box');",
+    "box.innerHTML = " + tag("b") + "жирный" + tagClose("b") + ";",
+    "console.log(box.textContent); // 'жирный'"
+  ])
+});
+
+QUESTIONS.push({
+  id:181, topic:"3.11 События",
+  question:"Укажите метод, которым назначается обработчик события на элемент.",
+  options:["attachEvent()","onEvent()","addEventListener()","bindEvent()","setListener()"],
+  correct:2,
+  explain:"addEventListener(type, handler) — современный способ подписки на событие.",
+  example: lines([
+    "const btn = document.querySelector('button');",
+    "btn.addEventListener('click', function(){",
+    "  console.log('Клик!');",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:182, topic:"3.11 События",
+  question:"Укажите, сколько аргументов обязательно передаётся в addEventListener().",
+  options:["Один: тип события","Два: тип события и функция-обработчик","Три: тип, обработчик, контекст","Четыре: тип, обработчик, фаза, контекст","Ни одного"],
+  correct:1,
+  explain:"Обязательны два аргумента: тип события и обработчик. Третий (options) необязателен.",
+  example: lines([
+    "el.addEventListener('click', handler);",
+    "// третий аргумент необязателен:",
+    "// el.addEventListener('click', handler, { once: true });"
+  ])
+});
+
+QUESTIONS.push({
+  id:183, topic:"3.11 События",
+  question:"Укажите, на какой фазе событие распространяется от целевого элемента к корню.",
+  options:["На фазе погружения","На фазе всплытия","На фазе захвата","На фазе инициализации","На фазе отмены"],
+  correct:1,
+  explain:"После цели событие всплывает от целевого элемента к корню (bubbling).",
+  example: lines([
+    "document.querySelector('.inner').addEventListener('click', function(){",
+    "  console.log('всплытие: inner -> outer -> document');",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:184, topic:"3.11 События",
+  question:"Укажите, на какой фазе событие распространяется от корня к целевому элементу.",
+  options:["На фазе всплытия","На фазе погружения","На фазе захвата (то же, что погружение)","На фазе инициализации","На фазе отмены"],
+  correct:2,
+  explain:"Фаза погружения (захвата) — от корня вниз к цели. Обработчик ставится с capture: true.",
+  example: lines([
+    "document.addEventListener('click', function(e){",
+    "  console.log('capture:', e.target);",
+    "}, true);"
+  ])
+});
+
+QUESTIONS.push({
+  id:185, topic:"3.11 События",
+  question:"Укажите метод, который останавливает дальнейшее распространение события.",
+  options:["preventDefault()","stopImmediatePropagation()","stopPropagation()","cancelBubble()","halt()"],
+  correct:2,
+  explain:"stopPropagation() останавливает всплытие/погружение.",
+  example: lines([
+    "document.querySelector('.inner').addEventListener('click', function(e){",
+    "  e.stopPropagation();",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:186, topic:"3.11 События",
+  question:"Укажите метод, который отменяет действие браузера по умолчанию.",
+  options:["stopPropagation()","stopImmediatePropagation()","preventDefault()","cancelDefault()","halt()"],
+  correct:2,
+  explain:"preventDefault() отменяет стандартное поведение (переход по ссылке, отправку формы и т.п.).",
+  example: lines([
+    "document.querySelector('a').addEventListener('click', function(e){",
+    "  e.preventDefault();",
+    "  console.log('ссылка отменена');",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:187, topic:"3.11 События",
+  question:"Укажите свойство объекта события, через которое доступен элемент, на котором сработал обработчик.",
+  options:["currentTarget","srcElement","target","element","node"],
+  correct:2,
+  explain:"target — элемент, на котором произошло событие (источник).",
+  example: lines([
+    "document.addEventListener('click', function(e){",
+    "  console.log('клик по:', e.target.tagName);",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:188, topic:"3.11 События",
+  question:"Укажите свойство объекта события, через которое доступен элемент, к которому привязан обработчик.",
+  options:["target","srcElement","currentTarget","element","node"],
+  correct:2,
+  explain:"currentTarget — элемент, на котором висит текущий обработчик.",
+  example: lines([
+    "document.querySelector('.outer').addEventListener('click', function(e){",
+    "  console.log('target:', e.target);",
+    "  console.log('currentTarget:', e.currentTarget);",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:189, topic:"3.11 События",
+  question:"Укажите событие, которое срабатывает при нажатии кнопки мыши на элементе.",
+  options:["mousedown","mouseup","click","dblclick","mouseover"],
+  correct:2,
+  explain:"click срабатывает при нажатии кнопки мыши на элементе.",
+  example: lines([
+    "btn.addEventListener('click', function(){",
+    "  console.log('кнопка нажата');",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:190, topic:"3.11 События",
+  question:"Укажите событие, которое срабатывает при вводе текста в поле.",
+  options:["change","input","focus","blur","submit"],
+  correct:1,
+  explain:"input срабатывает при каждом изменении значения поля.",
+  example: lines([
+    "const input = document.querySelector('input');",
+    "input.addEventListener('input', function(e){",
+    "  console.log('значение:', e.target.value);",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:191, topic:"3.12 Формы, обработка данных",
+  question:"Укажите, через какое свойство доступно значение поля ввода.",
+  options:["innerHTML","textContent","value","innerText","data"],
+  correct:2,
+  explain:"value — текущее значение поля ввода.",
+  example: lines([
+    "const input = document.querySelector('#name');",
+    "console.log(input.value);",
+    "input.value = 'Новое значение';"
+  ])
+});
+
+QUESTIONS.push({
+  id:192, topic:"3.12 Формы, обработка данных",
+  question:"Укажите, через какое свойство проверяется, установлен ли флажок.",
+  options:["selected","checked","value","disabled","state"],
+  correct:1,
+  explain:"checked — логическое свойство чекбокса/радиокнопки.",
+  example: lines([
+    "const cb = document.querySelector('#agree');",
+    "console.log(cb.checked);",
+    "cb.checked = true;"
+  ])
+});
+
+QUESTIONS.push({
+  id:193, topic:"3.12 Формы, обработка данных",
+  question:"Укажите, через какое свойство проверяется, выбран ли пункт в раскрывающемся списке.",
+  options:["checked","value","selected","disabled","state"],
+  correct:2,
+  explain:"selected — свойство option: true, если пункт выбран.",
+  example: lines([
+    "const select = document.querySelector('#city');",
+    "console.log(select.value);",
+    "const opt = select.options[select.selectedIndex];",
+    "console.log(opt.selected);"
+  ])
+});
+
+QUESTIONS.push({
+  id:194, topic:"3.12 Формы, обработка данных",
+  question:"Укажите событие, которое срабатывает при отправке формы.",
+  options:["click","submit","change","input","reset"],
+  correct:1,
+  explain:"submit срабатывает при отправке формы.",
+  example: lines([
+    "const form = document.querySelector('form');",
+    "form.addEventListener('submit', function(e){",
+    "  e.preventDefault();",
+    "  console.log('форма отправлена');",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:195, topic:"3.12 Формы, обработка данных",
+  question:"Укажите метод, который отменяет отправку формы при необходимости.",
+  options:["stopPropagation()","preventDefault()","return false (только в inline-обработчике)","cancelSubmit()","halt()"],
+  correct:1,
+  explain:"e.preventDefault() в обработчике submit отменяет стандартную отправку формы.",
+  example: lines([
+    "form.addEventListener('submit', function(e){",
+    "  e.preventDefault();",
+    "});"
+  ])
+});
+
+QUESTIONS.push({
+  id:196, topic:"3.12 Формы, обработка данных",
+  question:"Укажите, каким способом можно получить все элементы формы по имени.",
+  options:["form[name]","form.getByName(name)","form.elements[name]","form.querySelector(name)","form.find(name)"],
+  correct:2,
+  explain:"form.elements — коллекция элементов формы; form.elements[name] даёт доступ по имени.",
+  example: lines([
+    "const form = document.querySelector('form');",
+    "const email = form.elements['email'];",
+    "console.log(email.value);"
+  ])
+});
+
+QUESTIONS.push({
+  id:197, topic:"3.12 Формы, обработка данных",
+  question:"Укажите, для чего используется атрибут novalidate у формы.",
+  options:["Для включения валидации","Для отключения встроенной браузерной валидации","Для отправки формы без перезагрузки","Для сброса формы","Для блокировки полей"],
+  correct:1,
+  explain:"novalidate отключает встроенную браузерную проверку полей при отправке.",
+  example: lines([
+    tag("form") + " novalidate " + tagClose("form"),
+    "// браузер не блокирует отправку из-за required"
+  ])
+});
+
+QUESTIONS.push({
+  id:198, topic:"3.12 Формы, обработка данных",
+  question:"Укажите, что возвращает метод checkValidity() у поля формы.",
+  options:["Текст ошибки","Значение поля","Логическое значение — прошла ли проверка","Список ошибок","undefined"],
+  correct:2,
+  explain:"checkValidity() возвращает true, если поле проходит встроенную валидацию, иначе false.",
+  example: lines([
+    "const input = document.querySelector('#email');",
+    "if (!input.checkValidity()){",
+    "  console.log('Некорректный email');",
+    "}"
+  ])
+});
+
+QUESTIONS.push({
+  id:199, topic:"3.13 Хранение данных",
+  question:"Укажите, для чего используется localStorage.",
+  options:["Для хранения данных до закрытия вкладки","Для хранения данных без срока давности в браузере","Для хранения данных на сервере","Для хранения cookies","Для хранения данных в памяти"],
+  correct:1,
+  explain:"localStorage хранит данные без срока давности — остаются после закрытия вкладки и браузера.",
+  example: lines([
+    "localStorage.setItem('theme', 'dark');",
+    "console.log(localStorage.getItem('theme')); // 'dark'"
+  ])
+});
+
+QUESTIONS.push({
+  id:200, topic:"3.13 Хранение данных",
+  question:"Укажите, для чего используется sessionStorage.",
+  options:["Для хранения данных без срока давности","Для хранения данных до закрытия вкладки","Для хранения данных на сервере","Для хранения cookies","Для хранения данных в памяти"],
+  correct:1,
+  explain:"sessionStorage хранит данные в пределах вкладки/сессии.",
+  example: lines([
+    "sessionStorage.setItem('step', '2');",
+    "console.log(sessionStorage.getItem('step')); // '2'"
+  ])
+});
+
+QUESTIONS.push({
+  id:201, topic:"3.13 Хранение данных",
+  question:"Укажите метод, который сохраняет значение в localStorage.",
+  options:["getItem()","removeItem()","setItem()","clear()","saveItem()"],
+  correct:2,
+  explain:"localStorage.setItem(key, value) сохраняет строковое значение по ключу.",
+  example: lines([
+    "localStorage.setItem('user', 'Аня');",
+    "localStorage.setItem('count', '5');"
+  ])
+});
+
+QUESTIONS.push({
+  id:202, topic:"3.13 Хранение данных",
+  question:"Укажите метод, который читает значение из localStorage.",
+  options:["setItem()","getItem()","removeItem()","clear()","readItem()"],
+  correct:1,
+  explain:"localStorage.getItem(key) возвращает строку или null.",
+  example: lines([
+    "const theme = localStorage.getItem('theme');",
+    "console.log(theme);"
+  ])
+});
+
+QUESTIONS.push({
+  id:203, topic:"3.13 Хранение данных",
+  question:"Укажите метод, который удаляет одну запись из localStorage.",
+  options:["clear()","removeItem()","deleteItem()","setItem()","getItem()"],
+  correct:1,
+  explain:"removeItem(key) удаляет одну запись; clear() очищает всё хранилище.",
+  example: lines([
+    "localStorage.setItem('a', '1');",
+    "localStorage.removeItem('a');",
+    "console.log(localStorage.getItem('a')); // null"
+  ])
+});
+
+QUESTIONS.push({
+  id:204, topic:"3.13 Хранение данных",
+  question:"Укажите, в каком формате хранятся данные в localStorage.",
+  options:["В виде чисел","В виде объектов","В виде строк","В виде массивов","В виде бинарных данных"],
+  correct:2,
+  explain:"localStorage хранит только строки. Объекты сохраняют через JSON.stringify и читают через JSON.parse.",
+  example: lines([
+    "const user = { name: 'Аня' };",
+    "localStorage.setItem('user', JSON.stringify(user));",
+    "const back = JSON.parse(localStorage.getItem('user'));",
+    "console.log(back.name); // 'Аня'"
+  ])
+});
+
+QUESTIONS.push({
+  id:205, topic:"3.14 AJAX, взаимодействие с сервером",
+  question:"Укажите, что понимается под технологией AJAX.",
+  options:["Загрузка страницы целиком","Обмен данными с сервером без перезагрузки страницы","Отправка формы с перезагрузкой","Хранение данных в браузере","Рендеринг HTML на сервере"],
+  correct:1,
+  explain:"AJAX — обмен данными с сервером без полной перезагрузки страницы.",
+  example: lines([
+    "fetch('/api/users')",
+    "  .then(function(r){ return r.json(); })",
+    "  .then(function(data){ console.log(data); });"
+  ])
+});
+
+QUESTIONS.push({
+  id:206, topic:"3.14 AJAX, взаимодействие с сервером",
+  question:"Укажите, какое преимущество даёт AJAX при разработке интернет-приложений.",
+  options:["Ускорение загрузки сервера","Обновление части страницы без её полной перезагрузки","Уменьшение размера HTML-документа","Отказ от JavaScript","Отказ от CSS"],
+  correct:1,
+  explain:"AJAX позволяет обновлять часть страницы без полной перезагрузки.",
+  example: lines([
+    "fetch('/api/notifications')",
+    "  .then(function(r){ return r.json(); })",
+    "  .then(function(items){",
+    "    document.querySelector('#badge').textContent = items.length;",
+    "  });"
+  ])
+});
+
+QUESTIONS.push({
+  id:207, topic:"3.14 AJAX, взаимодействие с сервером",
+  question:"Укажите метод, который в современном JavaScript используется для выполнения HTTP-запроса.",
+  options:["XMLHttpRequest()","request()","fetch()","ajax()","http()"],
+  correct:2,
+  explain:"fetch(url, options) — современный промис-ориентированный API для HTTP-запросов.",
+  example: lines([
+    "fetch('/api/data')",
+    "  .then(function(r){ return r.json(); })",
+    "  .then(function(data){ console.log(data); })",
+    "  .catch(function(e){ console.error(e); });"
+  ])
+});
+
+QUESTIONS.push({
+  id:208, topic:"3.14 AJAX, взаимодействие с сервером",
+  question:"Укажите, что возвращает метод fetch().",
+  options:["Строку","Объект с данными","Промис","Массив","undefined"],
+  correct:2,
+  explain:"fetch() возвращает Promise, который разрешается объектом Response.",
+  example: lines([
+    "const p = fetch('/api/data');",
+    "console.log(p instanceof Promise); // true",
+    "p.then(function(response){ console.log(response.status); });"
+  ])
+});
+
+/* ============ ПЕРЕМЕШИВАНИЕ ============ */
+function shuffleIndices(n){
+  var idx = [];
+  for (var i = 0; i < n; i++) idx.push(i);
+  for (var j = n - 1; j > 0; j--){
+    var k = Math.floor(Math.random() * (j + 1));
+    var t = idx[j]; idx[j] = idx[k]; idx[k] = t;
+  }
+  return idx;
+}
+
+/* Для каждого вопроса храним перемешанный порядок и позицию правильного.
+   Массив orderMap фиксируется один раз при старте (и при рестарте),
+   чтобы при повторном показе вопроса подсветка не «поехала». */
+var orderMap = [];
+function buildOrderMap(){
+  orderMap = [];
+  for (var i = 0; i < QUESTIONS.length; i++){
+    var q = QUESTIONS[i];
+    var idx = shuffleIndices(q.options.length);
+    var correctNew = -1;
+    var shuffledOptions = [];
+    for (var m = 0; m < idx.length; m++){
+      shuffledOptions.push(q.options[idx[m]]);
+      if (idx[m] === q.correct) correctNew = m;
+    }
+    orderMap.push({ options: shuffledOptions, correct: correctNew });
+  }
+}
+
+/* ============ ЛОГИКА ============ */
+var TOTAL = QUESTIONS.length;
+var current = 0;
+var answers = new Array(TOTAL);
+for (var i = 0; i < TOTAL; i++) answers[i] = null;
+var finished = false;
+
+var quizEl = document.getElementById('quiz');
+var progressFill = document.getElementById('progressFill');
+var counterEl = document.getElementById('counter');
+var resultEl = document.getElementById('result');
+var scoreEl = document.getElementById('score');
+var scoreNoteEl = document.getElementById('scoreNote');
+var reviewEl = document.getElementById('review');
+var restartBtn = document.getElementById('restart');
+
+function escapeHtml(s){
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+function updateProgress(){
+  var answered = 0;
+  for (var i = 0; i < TOTAL; i++) if (answers[i] !== null) answered++;
+  progressFill.style.width = (answered / TOTAL * 100) + '%';
+  counterEl.textContent = 'Вопрос ' + Math.min(current+1, TOTAL) + ' из ' + TOTAL + ' · отвечено ' + answered;
+}
+
+function getCurrentView(){
+  var base = QUESTIONS[current];
+  var ord = orderMap[current];
+  return {
+    id: base.id,
+    topic: base.topic,
+    question: base.question,
+    options: ord.options,
+    correct: ord.correct,
+    explain: base.explain,
+    example: base.example
+  };
+}
+
+function renderQuestion(){
+  if (finished){ renderResult(); return; }
+  var q = getCurrentView();
+  var chosen = answers[current];
+  var answered = chosen !== null;
+
+  var optsHtml = '';
+  for (var i = 0; i < q.options.length; i++){
+    var cls = 'opt';
+    if (answered){
+      cls += ' disabled';
+      if (i === q.correct) cls += ' correct';
+      else if (i === chosen) cls += ' wrong';
+    }
+    optsHtml += '<label class="' + cls + '">' +
+      '<input type="radio" name="q' + q.id + '" value="' + i + '"' +
+      (chosen === i ? ' checked' : '') + (answered ? ' disabled' : '') + '>' +
+      '<span>' + escapeHtml(q.options[i]) + '</span>' +
+      '</label>';
+  }
+
+  var feedback = '';
+  if (answered){
+    var isOk = chosen === q.correct;
+    feedback = '<div class="feedback show ' + (isOk ? 'ok' : 'bad') + '">' +
+      '<h4>' + (isOk ? 'Верно' : 'Неверно') + '</h4>' +
+      '<p class="explain">' + escapeHtml(q.explain) + '</p>' +
+      '<pre>' + escapeHtml(q.example) + '</pre>' +
+      '</div>';
+  }
+
+  quizEl.innerHTML =
+    '<div class="card">' +
+      '<div class="topic">' + escapeHtml(q.topic) + '</div>' +
+      '<h2 class="qtext">' + (current+1) + '. ' + escapeHtml(q.question) + '</h2>' +
+      '<div class="opts" id="opts">' + optsHtml + '</div>' +
+      '<div class="actions">' +
+        '<button class="primary" id="checkBtn"' + (answered ? ' disabled' : '') + '>Проверить</button>' +
+        '<button class="ghost" id="nextBtn"' + (answered ? '' : ' disabled') + '>' +
+          (current === TOTAL-1 ? 'Завершить' : 'Далее') +
+        '</button>' +
+      '</div>' +
+      feedback +
+    '</div>';
+
+  var radios = quizEl.querySelectorAll('input[type=radio]');
+  for (var r = 0; r < radios.length; r++){
+    radios[r].addEventListener('change', function(e){
+      answers[current] = Number(e.target.value);
+      var cb = document.getElementById('checkBtn');
+      if (cb) cb.disabled = false;
+    });
+  }
+  var checkBtn = document.getElementById('checkBtn');
+  if (checkBtn) checkBtn.addEventListener('click', function(){
+    if (answers[current] === null) return;
+    renderQuestion(); updateProgress();
+  });
+  var nextBtn = document.getElementById('nextBtn');
+  if (nextBtn) nextBtn.addEventListener('click', function(){
+    if (current < TOTAL - 1){
+      current++; renderQuestion(); updateProgress();
+      window.scrollTo({top:0, behavior:'smooth'});
+    } else { finished = true; renderResult(); }
+  });
+  updateProgress();
+}
+
+function renderResult(){
+  quizEl.innerHTML = '';
+  var correctCount = 0;
+  for (var i = 0; i < TOTAL; i++){
+    if (answers[i] !== null && answers[i] === orderMap[i].correct) correctCount++;
+  }
+  var pct = Math.round(correctCount / TOTAL * 100);
+  scoreEl.innerHTML = correctCount + ' из ' + TOTAL + ' <small>(' + pct + '%)</small>';
+  var note = pct >= 90 ? 'Отлично!' : pct >= 70 ? 'Хорошо.' : pct >= 50 ? 'Удовлетворительно.' : 'Пока слабо.';
+  scoreNoteEl.textContent = note;
+
+  var html = '';
+  for (var j = 0; j < TOTAL; j++){
+    var base = QUESTIONS[j];
+    var ord = orderMap[j];
+    var ok = answers[j] !== null && answers[j] === ord.correct;
+    var chosenText = answers[j] !== null ? ord.options[answers[j]] : '- не отвечено -';
+    var correctText = ord.options[ord.correct];
+    html += '<div class="row ' + (ok ? 'ok' : 'bad') + '">' +
+      '<div class="n">' + (j+1) + '.</div><div>' +
+      '<div><strong>' + (ok ? 'OK' : 'X') + '</strong> ' + escapeHtml(base.question) + '</div>' +
+      '<div style="color:var(--muted);margin-top:4px">Ваш ответ: ' + escapeHtml(chosenText) +
+      (ok ? '' : ' · Правильно: ' + escapeHtml(correctText)) + '</div>' +
+      '</div></div>';
+  }
+  reviewEl.innerHTML = html;
+  resultEl.classList.add('show');
+  progressFill.style.width = '100%';
+  counterEl.textContent = 'Завершено · ' + correctCount + ' из ' + TOTAL;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+restartBtn.addEventListener('click', function(){
+  current = 0; finished = false;
+  for (var i = 0; i < TOTAL; i++) answers[i] = null;
+  buildOrderMap(); /* новые перемешивания */
+  resultEl.classList.remove('show');
+  renderQuestion();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* старт */
+buildOrderMap();
+renderQuestion();
+</script>
+</body>
+</html>
